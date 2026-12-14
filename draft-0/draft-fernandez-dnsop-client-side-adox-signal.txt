@@ -5,8 +5,8 @@
 DNSOP                                                       L. Fernandez
 Internet-Draft                           The Swedish Internet Foundation
 Intended status: Standards Track                                 V. Gosu
-Expires: 6 May 2027                                              Mozilla
-                                                         2 November 2026
+Expires: 17 June 2027                                            Mozilla
+                                                        14 December 2026
 
 
       Client-side Request for Encrypted Authoritative DNS Queries
@@ -53,7 +53,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 6 May 2027.
+   This Internet-Draft will expire on 17 June 2027.
 
 Copyright Notice
 
