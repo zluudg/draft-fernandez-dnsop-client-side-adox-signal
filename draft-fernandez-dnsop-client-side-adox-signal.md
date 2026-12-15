@@ -95,7 +95,7 @@ The EDNS0 PRIVACY option is structured as follows:
      +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
  2:  |                           OPTION-LENGTH                       |
      +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
- 4:  |          REQUEST VALUE        |          RESPONSE VALUE   | A |
+ 4:  |          REQUEST VALUE        | A |          RESPONSE VALUE   |
      +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
                PRIVACY REQUEST               PRIVACY RESPONSE
 ~~~
@@ -116,12 +116,13 @@ PRIVACY REQUEST: A 1-octet field that encodes the client's desired
     original request.
 
 PRIVACY RESPONSE: A 1-octet field that encodes information about if and how the
-    query was sent to the authoritative server in a DNS response. It consists of two
-    sub-fields. The first is a 7-bit field that encodes whether the query
-    was sent in plaintext or not. Currently defined values are listed in
-    {{privacy-rsp-values}}. The second is a 1-bit field that MUST NOT
+    query was sent to the authoritative server in a DNS response. It consists
+    of two sub-fields. The first is a 1-bit field that MUST NOT
     be set unless the connection used to obtain the data was authenticated.
-    In a DNS query, the recipient MUST ignore this field and the sender SHOULD set it to 0.
+    The second is a 7-bit field that encodes whether the query
+    was sent in plaintext or not.  Currently defined values are listed in
+    {{privacy-rsp-values}}. In a DNS query, the recipient MUST ignore this
+    field and the sender SHOULD set it to 0.
 
 # REQUEST VALUE {#privacy-req-values}
 | Value | Mnemonic                  |
