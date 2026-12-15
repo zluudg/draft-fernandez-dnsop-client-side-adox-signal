@@ -339,7 +339,7 @@ over a secure channel, such as DoH, from a trusted recursive resolver.
 This is somewhat analogous to how the AD-bit is used between a client
 and a resolver in DNSSEC {{!RFC4035}}.
 
-A forwarder that is unaware of the ENDS0 PRIVACY option will accidentally
+A forwarder that is unaware of the ENDS0 PRIVACY option can accidentally
 cause information to leak in a way that is not noticeable by the client.
 
 # IANA Considerations {#iana}
