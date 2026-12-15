@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T11:18:10.556879+00:00",
+  "timestamp": "2026-12-15T17:58:32.280165+00:00",
   "repo": "zluudg/draft-fernandez-dnsop-client-side-adox-signal",
   "labels": [
     {
@@ -167,6 +167,89 @@
       },
       "comments": [],
       "reviews": []
+    },
+    {
+      "number": 4,
+      "id": "PR_kwDOVQl81s8AAAABXCNufw",
+      "title": "Move authenticated bit before the response value in PRIVACY RESPONSE",
+      "url": "https://github.com/zluudg/draft-fernandez-dnsop-client-side-adox-signal/pull/4",
+      "state": "CLOSED",
+      "author": "valenting",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "",
+      "createdAt": "2026-12-15T10:01:48Z",
+      "updatedAt": "2026-12-15T11:45:55Z",
+      "baseRepository": "zluudg/draft-fernandez-dnsop-client-side-adox-signal",
+      "baseRefName": "leon/dev",
+      "baseRefOid": "b23eb088b8fe4178418e86d6bb09fbc1fa2cea6f",
+      "headRepository": "valenting/draft-client-side-adox-signal",
+      "headRefName": "swap-auth-bit",
+      "headRefOid": "31210b321bc7962dd8607c66def37236904386a5",
+      "closedAt": "2026-12-15T11:43:03Z",
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [
+        {
+          "author": "zluudg",
+          "authorAssociation": "OWNER",
+          "body": "Fixed in #5 ",
+          "createdAt": "2026-12-15T11:43:03Z",
+          "updatedAt": "2026-12-15T11:43:03Z"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "number": 5,
+      "id": "PR_kwDOVQl81s8AAAABXDixAg",
+      "title": "Leon/dev2",
+      "url": "https://github.com/zluudg/draft-fernandez-dnsop-client-side-adox-signal/pull/5",
+      "state": "MERGED",
+      "author": "zluudg",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "",
+      "createdAt": "2026-12-15T11:26:04Z",
+      "updatedAt": "2026-12-15T11:41:27Z",
+      "baseRepository": "zluudg/draft-fernandez-dnsop-client-side-adox-signal",
+      "baseRefName": "main",
+      "baseRefOid": "2e6a67df47ccca7665dbbf52dfa51c4811797bc4",
+      "headRepository": "zluudg/draft-fernandez-dnsop-client-side-adox-signal",
+      "headRefName": "leon/dev2",
+      "headRefOid": "c028d6b15cc241e44adf21a4b0d59eb959575302",
+      "closedAt": "2026-12-15T11:41:26Z",
+      "mergedAt": "2026-12-15T11:41:26Z",
+      "mergedBy": "zluudg",
+      "mergeCommit": {
+        "oid": "f3b4b040949e484bc14d66e16123d6ef541e79f3"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOVQl81s8AAAABen-z6Q",
+          "commit": {
+            "abbreviatedOid": "4943fad"
+          },
+          "author": "valenting",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-15T11:37:59Z",
+          "updatedAt": "2026-12-15T11:38:06Z",
+          "comments": [
+            {
+              "originalPosition": 78,
+              "body": "```suggestion\nA forwarder that is unaware of the ENDS0 PRIVACY option can accidentally\n```\n\nI think the leak isn't guaranteed. Only forwarders that forward via unencrypted TCP/UDP would leak, right? If they forward via DoH or DoT then the request would still be encrypted, and the signal from the recursive resolver is accurate.",
+              "createdAt": "2026-12-15T11:37:59Z",
+              "updatedAt": "2026-12-15T11:38:06Z"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
