@@ -402,7 +402,7 @@ Table of Contents
    resolver.  This is somewhat analogous to how the AD-bit is used
    between a client and a resolver in DNSSEC [RFC4035].
 
-   A forwarder that is unaware of the ENDS0 PRIVACY option will
+   A forwarder that is unaware of the ENDS0 PRIVACY option can
    accidentally cause information to leak in a way that is not
    noticeable by the client.
 
