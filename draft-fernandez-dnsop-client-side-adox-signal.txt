@@ -5,8 +5,8 @@
 DNSOP                                                       L. Fernandez
 Internet-Draft                           The Swedish Internet Foundation
 Intended status: Standards Track                                 V. Gosu
-Expires: 6 May 2027                                              Mozilla
-                                                         2 November 2026
+Expires: 18 June 2027                                            Mozilla
+                                                        15 December 2026
 
 
       Client-side Request for Encrypted Authoritative DNS Queries
@@ -53,7 +53,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 6 May 2027.
+   This Internet-Draft will expire on 18 June 2027.
 
 Copyright Notice
 
@@ -74,8 +74,8 @@ Table of Contents
    1.  Introduction
    2.  Terminology
    3.  The EDNS0 PRIVACY Option
-   4.  PRIVACY REQUEST Values
-   5.  PRIVACY RESPONSE Values
+   4.  REQUEST VALUE
+   5.  RESPONSE VALUE
      5.1.  Interpretations of Privacy Request Values
        5.1.1.  NONE
        5.1.2.  OPPORTUNISTIC
@@ -90,16 +90,17 @@ Table of Contents
      6.1.  Setting a PRIVACY RESPONSE Value
      6.2.  Failure to Honor a OPPORTUNISTIC-NO-FALLBACK or STRICT
            Request
-   7.  Relation to QNAME minimisation
-   8.  Conventions and Definitions
-   9.  Implementation Status
-     9.1.  TDNS
-     9.2.  Firefox
-   10. Security Considerations
-   11. IANA Considerations
-   12. References
-     12.1.  Normative References
-     12.2.  Informative References
+   7.  On the Role of Forwarders
+   8.  Relation to QNAME minimisation
+   9.  Conventions and Definitions
+   10. Implementation Status
+     10.1.  TDNS
+     10.2.  Firefox
+   11. Security Considerations
+   12. IANA Considerations
+   13. References
+     13.1.  Normative References
+     13.2.  Informative References
    Acknowledgments
    Authors' Addresses
 
@@ -152,8 +153,9 @@ Table of Contents
        +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
    2:  |                           OPTION-LENGTH                       |
        +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
-   4:  |          PRIVACY REQUEST      |        PRIVACY_RESPONSE       |
+   4:  |          REQUEST VALUE        | A |      RESPONSE VALUE       |
        +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+                 PRIVACY REQUEST               PRIVACY RESPONSE
 
    Field definition details:
 
@@ -164,47 +166,31 @@ Table of Contents
    option is present.  Consumers of this signal SHOULD NOT act on
    malformed options.
 
-   PRIVACY REQUEST: This value encodes the client's desired level of
-   privacy.  Currently defined values are listed in Section 4.  In a DNS
-   response, the recipient MUST ignore this field and the sender SHOULD
-   set it to 0.
+   PRIVACY REQUEST: A 1-octet field that encodes the client's desired
+   level of privacy in a DNS request.  Currently defined values are
+   listed in Section 4.  In a DNS response, the recipient MUST ignore
+   this field and the responder SHOULD set it to the value from the
+   original request.
 
-   PRIVACY RESPONSE: This value encodes the level of privacy that the
-   resolver was able to achieve.  Currently defined values are listed in
-   Section 5.  In a DNS query, the recipient MUST ignore this field and
-   the sender SHOULD set it to 0.
+   PRIVACY RESPONSE: A 1-octet field that encodes information about if
+   and how the query was sent to the authoritative server in a DNS
+   response.  It consists of two subfields.  The first is a 1-bit field
+   that MUST NOT be set unless the connection used to obtain the data
+   was authenticated.  In a DNS query, the recipient MUST ignore this
+   field and the sender SHOULD set it to 0.  The second is a 7-bit field
+   that encodes whether the query was sent in plaintext or not.
+   Currently defined values are listed in Section 5.
 
-4.  PRIVACY REQUEST Values
+4.  REQUEST VALUE
 
-                   +=======+===========================+
-                   | Value | Mnemonic                  |
-                   +=======+===========================+
-                   | 0     | NONE                      |
-                   +-------+---------------------------+
-                   | 1     | OPPORTUNISTIC             |
-                   +-------+---------------------------+
-                   | 2     | OPPORTUNISTIC-NO-FALLBACK |
-                   +-------+---------------------------+
-                   | 3     | STRICT                    |
-                   +-------+---------------------------+
+   | Value | Mnemonic | |-------|---------------------------| | 0 |
+   NONE | | 1 | OPPORTUNISTIC | | 2 | OPPORTUNISTIC-NO-FALLBACK | | 3 |
+   STRICT |
 
-                                  Table 1
+5.  RESPONSE VALUE
 
-5.  PRIVACY RESPONSE Values
-
-                         +=======+===============+
-                         | Value | Mnemonic      |
-                         +=======+===============+
-                         | 0     | CLEARTEXT     |
-                         +-------+---------------+
-                         | 1     | ENCRYPTED     |
-                         +-------+---------------+
-                         | 2     | CACHED        |
-                         +-------+---------------+
-                         | 3     | AUTHENTICATED |
-                         +-------+---------------+
-
-                                  Table 2
+   | Value | Mnemonic | |-------|---------------| | 0 | CLEARTEXT | |
+   1 | ENCRYPTED | | 2 | CACHED |
 
 5.1.  Interpretations of Privacy Request Values
 
@@ -312,7 +298,15 @@ Table of Contents
    technology matures, the OPPORTUNISTIC-NO-FALLBACK and STRICT options
    might eventually become viable.
 
-7.  Relation to QNAME minimisation
+7.  On the Role of Forwarders
+
+   A forwarder SHOULD, if it understands the client's request, ensure
+   not to violate the policy set by the client.  If it cannot fulfill
+   the policy, it MUST respond with a SERVFAIL.  For instance, this can
+   happen if the forwarder is unable to authenticate its upstream
+   connection while the client has set a STRICT policy.
+
+8.  Relation to QNAME minimisation
 
    QNAME minimisation [RFC9156] is another privacy-enhancement for
    authoritative DNS that recursive resolvers can implement.  It SHOULD
@@ -325,7 +319,7 @@ Table of Contents
    information to authoritative servers, which means there might still
    be good reasons to use it.
 
-8.  Conventions and Definitions
+9.  Conventions and Definitions
 
    The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
    "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
@@ -333,7 +327,7 @@ Table of Contents
    BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
    capitals, as shown here.
 
-9.  Implementation Status
+10.  Implementation Status
 
    This section is to be removed before publishing as an RFC.
 
@@ -357,7 +351,7 @@ Table of Contents
    It is up to the individual working groups to use this information as
    they see fit".
 
-9.1.  TDNS
+10.1.  TDNS
 
    Organization:  The Swedish Internet Foundation
 
@@ -377,7 +371,7 @@ Table of Contents
 
    Last updated:  October 2026
 
-9.2.  Firefox
+10.2.  Firefox
 
    Organization:  Mozilla
 
@@ -396,7 +390,7 @@ Table of Contents
 
    Last updated:  October 2026
 
-10.  Security Considerations
+11.  Security Considerations
 
    Enables/simplifies cache probing through the CACHED option.  However,
    this is already possible through measuring response times or
@@ -408,7 +402,11 @@ Table of Contents
    resolver.  This is somewhat analogous to how the AD-bit is used
    between a client and a resolver in DNSSEC [RFC4035].
 
-11.  IANA Considerations
+   A forwarder that is unaware of the ENDS0 PRIVACY option can
+   accidentally cause information to leak in a way that is not
+   noticeable by the client.
+
+12.  IANA Considerations
 
    This document defines a new EDNS(0) option, entitled "client-privacy-
    signal", assigned a value of TBD1 "DNS EDNS0 Option Codes (OPT)"
@@ -420,7 +418,7 @@ Table of Contents
      | TBD1  | client-privacy-signal | Standard | ( This document ) |
      +-------+-----------------------+----------+-------------------+
 
-                                 Table 3
+                                 Table 1
 
    This document also defines a new INFO-CODE, entitled "Encrypted
    Transport Unavailable", assigned a value of TBD2 in the "Extended DNS
@@ -433,11 +431,11 @@ Table of Contents
     |       |                                 |          | document ) |
     +-------+---------------------------------+----------+------------+
 
-                                  Table 4
+                                  Table 2
 
-12.  References
+13.  References
 
-12.1.  Normative References
+13.1.  Normative References
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
@@ -486,7 +484,7 @@ Table of Contents
               RFC 9499, DOI 10.17487/RFC9499, March 2024,
               <https://www.rfc-editor.org/rfc/rfc9499>.
 
-12.2.  Informative References
+13.2.  Informative References
 
    [I-D.johani-dnsop-transport-signaling]
               Stenstam, J., Fernandez, L., Bergström, E., Homburg, P.,
