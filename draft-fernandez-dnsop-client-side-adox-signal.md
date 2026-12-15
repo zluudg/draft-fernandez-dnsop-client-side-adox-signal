@@ -233,6 +233,13 @@ testing that recursive resolvers actually honor the encryption request.
 Also, as the technology matures, the OPPORTUNISTIC-NO-FALLBACK and STRICT options might eventually
 become viable.
 
+# On the Role of Forwarders
+A forwarder SHOULD, if it understands the client's request, ensure not to
+violate the policy set by the client. If it cannot fulfill the policy,
+it MUST respond with a SERVFAIL. For instance, this can happen if the
+forwarder is unable to authenticate its upstream connection while the
+client has set a STRICT policy.
+
 # Relation to QNAME minimisation
 QNAME minimisation {{!RFC9156}} is another privacy-enhancement for
 authoritative DNS that recursive resolvers can implement. It SHOULD be
@@ -331,6 +338,9 @@ The client can only really trust the PRIVACY option when it is received
 over a secure channel, such as DoH, from a trusted recursive resolver.
 This is somewhat analogous to how the AD-bit is used between a client
 and a resolver in DNSSEC {{!RFC4035}}.
+
+A forwarder that is unaware of the ENDS0 PRIVACY option will accidentally
+cause information to leak in a way that is not noticeable by the client.
 
 # IANA Considerations {#iana}
 This document defines a new EDNS(0) option, entitled "client-privacy-signal",
