@@ -95,8 +95,9 @@ The EDNS0 PRIVACY option is structured as follows:
      +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
  2:  |                           OPTION-LENGTH                       |
      +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
- 4:  |          PRIVACY REQUEST      |        PRIVACY_RESPONSE       |
+ 4:  |          REQUEST VALUE        | A |      RESPONSE VALUE       |
      +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+               PRIVACY REQUEST               PRIVACY RESPONSE
 ~~~
 
 Field definition details:
@@ -108,18 +109,23 @@ OPTION-LENGTH: The option length MUST have a value of 2 if this option
     is present. Consumers of this signal SHOULD NOT act on
     malformed options.
 
-PRIVACY REQUEST: This value encodes the client's desired level of privacy.
-    Currently defined values are listed in {{privacy-req-values}}.
-    In a DNS response, the recipient MUST ignore this field and
-    the sender SHOULD set it to 0.
+PRIVACY REQUEST: A 1-octet field that encodes the client's desired
+    level of privacy in a DNS request. Currently defined values are listed in
+    {{privacy-req-values}}. In a DNS response, the recipient MUST ignore
+    this field and the responder SHOULD set it to the value from the
+    original request.
 
-PRIVACY RESPONSE: This value encodes the level of privacy that the resolver
-    was able to achieve. Currently defined values are listed in
-    {{privacy-rsp-values}}. In a DNS query, the recipient MUST ignore
-    this field and the sender SHOULD set it to 0.
+PRIVACY RESPONSE: A 1-octet field that encodes information about if and how the
+    query was sent to the authoritative server in a DNS response. It consists of two
+    subfields. The first is a 1-bit field that MUST NOT
+    be set unless the connection used to obtain the data was authenticated.
+    In a DNS query, the recipient MUST ignore this field and the sender SHOULD set it to 0.
+    The second is a 7-bit field that encodes whether the query
+    was sent in plaintext or not. Currently defined values are listed in
+    {{privacy-rsp-values}}.
 
-# PRIVACY REQUEST Values {#privacy-req-values}
 
+# REQUEST VALUE {#privacy-req-values}
 | Value | Mnemonic                  |
 |-------|---------------------------|
 | 0     | NONE                      |
@@ -127,14 +133,12 @@ PRIVACY RESPONSE: This value encodes the level of privacy that the resolver
 | 2     | OPPORTUNISTIC-NO-FALLBACK |
 | 3     | STRICT                    |
 
-# PRIVACY RESPONSE Values {#privacy-rsp-values}
-
+# RESPONSE VALUE {#privacy-rsp-values}
 | Value | Mnemonic      |
 |-------|---------------|
 | 0     | CLEARTEXT     |
 | 1     | ENCRYPTED     |
 | 2     | CACHED        |
-| 3     | AUTHENTICATED |
 
 ## Interpretations of Privacy Request Values
 
@@ -228,6 +232,13 @@ fail. However, for debugging purposes, such a signal is valuable for
 testing that recursive resolvers actually honor the encryption request.
 Also, as the technology matures, the OPPORTUNISTIC-NO-FALLBACK and STRICT options might eventually
 become viable.
+
+# On the Role of Forwarders
+A forwarder SHOULD, if it understands the client's request, ensure not to
+violate the policy set by the client. If it cannot fulfill the policy,
+it MUST respond with a SERVFAIL. For instance, this can happen if the
+forwarder is unable to authenticate its upstream connection while the
+client has set a STRICT policy.
 
 # Relation to QNAME minimisation
 QNAME minimisation {{!RFC9156}} is another privacy-enhancement for
@@ -327,6 +338,9 @@ The client can only really trust the PRIVACY option when it is received
 over a secure channel, such as DoH, from a trusted recursive resolver.
 This is somewhat analogous to how the AD-bit is used between a client
 and a resolver in DNSSEC {{!RFC4035}}.
+
+A forwarder that is unaware of the ENDS0 PRIVACY option can accidentally
+cause information to leak in a way that is not noticeable by the client.
 
 # IANA Considerations {#iana}
 This document defines a new EDNS(0) option, entitled "client-privacy-signal",
